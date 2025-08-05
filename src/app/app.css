@@ -1,0 +1,7 @@
+.custom-navbar {
+  background-color: #e0e0e0; 
+}
+
+.nav-link:hover {
+  color: #000 !important;
+}

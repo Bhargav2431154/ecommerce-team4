@@ -1,0 +1,138 @@
+<div class="container py-5 bg-white" style="font-family: 'Lato', 'Segoe UI', sans-serif;">
+  <header class="mb-5 text-center">
+    <h2 class="display-6 text-dark fw-bold">
+      <i class="bi bi-cart2 me-3 text-secondary"></i>My Shopping Bag
+    </h2>
+  </header>
+
+  <div class="row gx-4 gy-4">
+    <!-- 🛍️ Cart Items Section -->
+    <section class="col-lg-8">
+      <div class="overflow-auto" style="max-height: 70vh;">
+        <div *ngFor="let item of cartItems; let i = index" class="card mb-4 shadow-sm rounded-4" style="background-color: #f7f7f7;">
+          <div class="row g-0 p-3 align-items-center">
+            <div class="col-md-3 col-4 text-center">
+              <img [src]="item.image" alt="{{ item.name }}" (error)="item.image = 'assets/default.jpg'"
+                   class="img-fluid rounded shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
+            </div>
+
+            <div class="col-md-9 col-8">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h5 class="fw-semibold text-dark" style="font-size: 1.1rem;">{{ item.name }}</h5>
+                  <span class="fw-bold text-dark">₹{{ item.price * item.quantity }}</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                  <span class="text-muted small me-2">Rating:</span>
+                  <ng-container *ngFor="let star of [1,2,3,4,5]">
+                    <i class="bi"
+                       [ngClass]="{
+                         'bi-star-fill': item.rating >= star,
+                         'bi-star-half': item.rating >= (star - 0.5) && item.rating < star,
+                         'bi-star': item.rating < (star - 0.5)
+                       }"
+                       style="font-size: 1rem; color: #FFFF00;"></i>
+                  </ng-container>
+                  <span class="ms-2 text-muted small">{{ item.rating.toFixed(1) }}</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                  <div class="input-group input-group-sm shadow-sm" style="width: 120px;">
+                    <button class="btn btn-outline-secondary" (click)="changeQuantity(i, -1)" [disabled]="item.quantity === 1">
+                      <i class="bi bi-dash"></i>
+                    </button>
+                    <input type="text" class="form-control text-center fw-semibold bg-white" [value]="item.quantity" readonly>
+                    <button class="btn btn-outline-dark" (click)="changeQuantity(i, 1)">
+                      <i class="bi bi-plus"></i>
+                    </button>
+                  </div>
+
+                  <div *ngIf="item.quantity > 5" class="text-danger small">Max limit is 5 per item.</div>
+
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-danger btn-sm shadow-sm" (click)="confirmRemove(i)" aria-label="Remove item">
+                      <i class="bi bi-trash3 me-1"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm shadow-sm" (click)="saveForLater(i)" aria-label="Save for later">
+                      <i class="bi bi-bookmark-heart me-1"></i> Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 📭 Empty State -->
+        <div *ngIf="cartItems.length === 0" class="alert alert-secondary text-center mt-5">
+          <span>Your shopping bag is empty. Browse and find something amazing!</span>
+          <i class="bi bi-emoji-heart-eyes ms-2"></i>
+        </div>
+      </div>
+
+      <!-- 🛒 Continue Shopping -->
+      <div class="text-center mt-4">
+        <a routerLink="/products" class="btn btn-outline-dark fw-bold">
+          <i class="bi bi-arrow-left-circle me-2"></i> Continue Shopping
+        </a>
+      </div>
+    </section>
+
+    <!-- 💳 Order Summary Section -->
+    <aside class="col-lg-4">
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden" style="background-color: #f7f7f7;">
+        <div class="card-header text-center py-3" style="background-color: #e0e0e0;">
+          <h5 class="fw-bold text-dark">Order Summary</h5>
+        </div>
+
+        <div class="card-body px-4 py-3">
+          <!-- 🎟️ Coupon -->
+          <div class="mb-3">
+            <label for="coupon" class="form-label fw-semibold text-dark">Have a coupon?</label>
+            <div class="input-group">
+              <input type="text" id="coupon" class="form-control bg-white border-dark-subtle"
+                     [(ngModel)]="couponCode" placeholder="Enter code">
+              <button class="btn btn-outline-dark fw-bold" (click)="applyCoupon()">Apply</button>
+            </div>
+          </div>
+
+          <!-- 🧮 Summary Breakdown -->
+          <ul class="list-unstyled small mb-3 text-dark">
+            <li class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+              <span>Total Items</span>
+              <span class="fw-bold">{{ cartItems.length }}</span>
+            </li>
+            <li class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+              <span>Subtotal</span>
+              <span class="fw-bold">₹{{ totalAmount.toFixed(2) }}</span>
+            </li>
+            <li class="d-flex justify-content-between py-1">
+              <span>Shipping</span>
+              <span class="fw-bold">FREE</span>
+            </li>
+            <li class="d-flex justify-content-between py-1">
+              <span>Tax (GST)</span>
+              <span class="fw-bold">₹0</span>
+            </li>
+            <li class="d-flex justify-content-between pt-3 border-top border-dark-subtle">
+              <span class="fw-bold fs-6">ORDER TOTAL</span>
+              <span class="fw-bold fs-6">₹{{ totalAmount.toFixed(2) }}</span>
+            </li>
+          </ul>
+
+          <p class="text-muted text-center small">Includes all taxes and applied discounts</p>
+
+          <!-- ✅ Checkout Button -->
+          <div class="text-center">
+            <button class="btn btn-outline-dark w-100 fw-bold" (click)="payNow()">
+              <i class="bi bi-bag-check me-2"></i> Proceed to Checkout
+            </button>
+            <small class="d-block text-muted mt-2">
+              Secure payment via card, UPI & net banking
+            </small>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
